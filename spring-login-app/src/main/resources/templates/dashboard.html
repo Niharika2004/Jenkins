@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Nova</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="dashboard-page">
+<header class="topbar">
+    <a class="brand" th:href="@{/dashboard}"><span class="brand-mark small"><span>N</span></span> nova</a>
+    <form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Sign out <span>↗</span></button></form>
+</header>
+<main class="dashboard-content">
+    <div class="welcome-line"><span class="status-pill"><i></i> Signed in</span><span class="date-label">YOUR WORKSPACE</span></div>
+    <h1>Good to have you here, <span th:text="${username}">admin</span>.</h1>
+    <p class="dashboard-subtitle">You’re all set. Your workspace is ready.</p>
+    <section class="welcome-panel">
+        <div class="panel-copy"><p class="eyebrow">WELCOME TO NOVA</p><h2>A fresh space<br>to get things done.</h2><p>This is your dashboard. You have successfully signed in to the application.</p></div>
+        <div class="abstract-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div><div class="art-spark">✦</div></div>
+    </section>
+    <div class="dashboard-grid">
+        <article class="mini-card"><span class="mini-icon purple">✦</span><h3>You're signed in</h3><p>Your login session is active and ready to use.</p></article>
+        <article class="mini-card"><span class="mini-icon blue">⌘</span><h3>Workspace</h3><p>A simple starting point for your next project.</p></article>
+        <article class="mini-card"><span class="mini-icon green">✓</span><h3>All set</h3><p>You can safely sign out whenever you're finished.</p></article>
+    </div>
+</main>
+</body>
+</html>
