@@ -6,12 +6,12 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.5.7</version>
-         <packaging>war</packaging>
-        <relativePath/>
+         <relativePath/>
     </parent>
     <groupId>com.example</groupId>
     <artifactId>spring-login-app</artifactId>
     <version>1.0.0</version>
+    <packaging>war</packaging>
     <name>Spring Login App</name>
     <description>A simple stylish Spring Boot login application</description>
     <properties>
