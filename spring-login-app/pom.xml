@@ -48,4 +48,11 @@
              </plugin>
         </plugins>
     </build>
+
+   <distributionManagement>
+     <repository>
+      <id>Peppa-Login</id>
+      <url>http://32.236.59.60:8081/repository/Peppa-Login/</url>
+    </repository>
+  </distributionManagement>
 </project>
