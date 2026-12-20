@@ -28,10 +28,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo '📦 Stage 1: Checking out source code from GitHub...'
-                
-                git branch: 'main',
-                    url: 'https://github.com/Niharika2004/Jenkins.git'
-            
+                checkout scm
                 echo '✅ Source code checked out successfully.'
                 sh 'ls -la'
             }
