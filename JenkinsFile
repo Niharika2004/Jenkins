@@ -49,9 +49,25 @@ pipeline {
             
         }
 
+
+  stage('Deploy to Tomcat') {
+           
+                    steps {
+                deploy adapters: [
+                    tomcat9(
+                        credentialsId: "${TOMCAT_CREDENTIALS_ID}",
+                        path: '',
+                        url: "${TOMCAT__URL}"
+                    )
+                ],
+               
+                war: 'spring-login-app/target/*.war'
+            }
+        }
         // ════════════════════════════════════════════════════════════════
         // Stage 3 — Deploy banking-core JAR + parent POM to Nexus
         // ════════════════════════════════════════════════════════════════
+        
         
 stage('Deploy Core to Nexus') {
     steps {
@@ -78,20 +94,7 @@ stage('Deploy Core to Nexus') {
 
 
 
-        stage('Deploy to Tomcat') {
-           
-                    steps {
-                deploy adapters: [
-                    tomcat9(
-                        credentialsId: "${TOMCAT_CREDENTIALS_ID}",
-                        path: '',
-                        url: "${TOMCAT__URL}"
-                    )
-                ],
-               
-                war: 'spring-login-app/target/*.war'
-            }
-        }
+      
 
     }
 
