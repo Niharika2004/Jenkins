@@ -1,0 +1,98 @@
+pipeline {
+
+    agent any
+
+    tools {
+        maven 'maven'
+    }
+
+    environment {
+        // ── Nexus ──────────────────────────────────────────────────────
+        NEXUS_CREDENTIALS_ID  = 'nexus'
+        NEXUS_URL             = 'http://32.236.59.60:8081'
+
+        // ── Tomcat ─────────────────────────────────────────────────────
+        TOMCAT_CREDENTIALS_ID = 'tomcat'                        // Jenkins credential ID for Tomcat
+        TOMCAT_URL            = 'http://32.237.95.143:8080'  // Replace with your Tomcat EC2 IP/hostname
+        APP_CONTEXT_PATH      = '/peppa-login'                  // URL context: http://host:8080/banking-app
+
+       
+       
+    }
+
+    stages {
+
+        // ════════════════════════════════════════════════════════════════
+        // Stage 1 — Checkout
+        // ════════════════════════════════════════════════════════════════
+        stage('Checkout') {
+            steps {
+                echo '📦 Stage 1: Checking out source code from GitHub...'
+                
+                git branch: 'main',
+                    url: 'https://github.com/Niharika2004/Jenkins.git'
+            
+                echo '✅ Source code checked out successfully.'
+                sh 'ls -la'
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        // Stage 2 — Build banking-core (shared business logic JAR)
+        // ════════════════════════════════════════════════════════════════
+        stage('Build Core') {
+            steps {
+                echo '🔨 Stage 2: Building banking-core module...'
+                sh 'mvn -pl Peppa-Login --also-make clean install -DskipTests'
+                echo '✅ Peppa-Login built and installed to local .m2 cache.'
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════
+        // Stage 3 — Deploy banking-core JAR + parent POM to Nexus
+        // ════════════════════════════════════════════════════════════════
+        stage('Deploy Core to Nexus') {
+            steps {
+                echo '🚚 Stage 3: Deploying parent POM + Peppa-Login JAR to Nexus...'
+                withCredentials([usernamePassword(
+                    credentialsId: "${NEXUS_CREDENTIALS_ID}",
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS'
+                )]) {
+                    sh """
+                        # Step 3a: Deploy parent POM first (-N = non-recursive, root POM only)
+                        # Analogy: Ship the bank's master policy doc to Nexus warehouse first
+                        mvn deploy -N -DskipTests \
+                            -Dusername=${NEXUS_USER} \
+                            -Dpassword=${NEXUS_PASS}
+
+                        # Step 3b: Now deploy banking-core JAR
+                        mvn -pl Peppa-Login deploy -DskipTests \
+                            -Dusername=${NEXUS_USER} \
+                            -Dpassword=${NEXUS_PASS}
+                    """
+                }
+                echo '✅ Parent POM + banking-core-1.0-SNAPSHOT.jar deployed to Nexus!'
+            }
+        }
+
+
+        stage('Deploy to Tomcat') {
+           
+                    steps {
+                deploy adapters: [
+                    tomcat9(
+                        credentialsId: "${TOMCAT_CREDENTIALS_ID}",
+                        path: '',
+                        url: "${TOMCAT__URL}"
+                    )
+                ],
+               
+                war: 'spring-login-app/target/*.war'
+            }
+        }
+
+    }
+
+   
+}
