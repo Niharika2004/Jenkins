@@ -40,7 +40,7 @@ pipeline {
         stage('Build Core') {
             steps {
                 echo '🔨 Stage 2: Building banking-core module...'
-                sh 'mvn -pl Peppa-Login --also-make clean install -DskipTests'
+                sh 'mvn -pl spring-login-app --also-make clean install -DskipTests'
                 echo '✅ Peppa-Login built and installed to local .m2 cache.'
             }
         }
@@ -64,7 +64,7 @@ pipeline {
                             -Dpassword=${NEXUS_PASS}
 
                         # Step 3b: Now deploy banking-core JAR
-                        mvn -pl Peppa-Login deploy -DskipTests \
+                        mvn -pl spring-login-app deploy -DskipTests \
                             -Dusername=${NEXUS_USER} \
                             -Dpassword=${NEXUS_PASS}
                     """
