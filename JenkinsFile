@@ -60,16 +60,13 @@ pipeline {
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS'
                 )]) {
-                    dir('spring-login-app') {
-                sh '''
-                    echo "Deploying Parent POM to Nexus"
+                   // Deploy parent POM from root
+                sh 'mvn deploy -N -DskipTests'
 
-                    mvn deploy -N -DskipTests
-
-                    echo "Deploying Login App to Nexus"
-
-                    mvn -pl spring-login-app deploy -DskipTests
-                '''
+                // Deploy child application
+                dir('spring-login-app') {
+                sh 'mvn deploy -DskipTests'
+                }
             }
                 }
                 echo '✅ Parent POM + banking-core-1.0-SNAPSHOT.jar deployed to Nexus!'
