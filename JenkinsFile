@@ -52,26 +52,30 @@ pipeline {
         // ════════════════════════════════════════════════════════════════
         // Stage 3 — Deploy banking-core JAR + parent POM to Nexus
         // ════════════════════════════════════════════════════════════════
-        stage('Deploy Core to Nexus') {
-            steps {
-                echo '🚚 Stage 3: Deploying parent POM + Peppa-Login JAR to Nexus...'
-                withCredentials([usernamePassword(
-                    credentialsId: "${NEXUS_CREDENTIALS_ID}",
-                    usernameVariable: 'NEXUS_USER',
-                    passwordVariable: 'NEXUS_PASS'
-                )]) {
-                   // Deploy parent POM from root
-                sh 'mvn deploy -N -DskipTests'
+        
+stage('Deploy Core to Nexus') {
+    steps {
+        echo 'Stage 3: Deploying Parent POM + Spring Login App to Nexus'
 
-                // Deploy child application
-                dir('spring-login-app') {
-                sh 'mvn deploy -DskipTests'
-                }
-            }
-                }
-                echo '✅ Parent POM + banking-core-1.0-SNAPSHOT.jar deployed to Nexus!'
+        withCredentials([usernamePassword(
+            credentialsId: "${NEXUS_CREDENTIALS_ID}",
+            usernameVariable: 'NEXUS_USER',
+            passwordVariable: 'NEXUS_PASS'
+        )]) {
+
+            // Deploy Parent POM
+            sh 'mvn -s settings.xml deploy -N -DskipTests'
+
+            // Deploy Child Application
+            dir('spring-login-app') {
+                sh 'mvn -s ../settings.xml deploy -DskipTests'
             }
         }
+
+        echo 'Parent POM + Spring Login App artifacts deployed to Nexus!'
+    }
+}
+
 
 
         stage('Deploy to Tomcat') {
