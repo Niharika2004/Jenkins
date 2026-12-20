@@ -40,9 +40,13 @@ pipeline {
         stage('Build Core') {
             steps {
                 echo '🔨 Stage 2: Building banking-core module...'
+                dir('spring-login-app') {
                 sh 'mvn -pl spring-login-app --also-make clean install -DskipTests'
+                }
                 echo '✅ Peppa-Login built and installed to local .m2 cache.'
             }
+
+            
         }
 
         // ════════════════════════════════════════════════════════════════
