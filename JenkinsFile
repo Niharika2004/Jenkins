@@ -60,18 +60,17 @@ pipeline {
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS'
                 )]) {
-                    sh """
-                        # Step 3a: Deploy parent POM first (-N = non-recursive, root POM only)
-                        # Analogy: Ship the bank's master policy doc to Nexus warehouse first
-                        mvn deploy -N -DskipTests \
-                            -Dusername=${NEXUS_USER} \
-                            -Dpassword=${NEXUS_PASS}
+                    dir('spring-login-app') {
+                sh '''
+                    echo "Deploying Parent POM to Nexus"
 
-                        # Step 3b: Now deploy banking-core JAR
-                        mvn -pl spring-login-app deploy -DskipTests \
-                            -Dusername=${NEXUS_USER} \
-                            -Dpassword=${NEXUS_PASS}
-                    """
+                    mvn deploy -N -DskipTests
+
+                    echo "Deploying Login App to Nexus"
+
+                    mvn -pl spring-login-app deploy -DskipTests
+                '''
+            }
                 }
                 echo '✅ Parent POM + banking-core-1.0-SNAPSHOT.jar deployed to Nexus!'
             }
